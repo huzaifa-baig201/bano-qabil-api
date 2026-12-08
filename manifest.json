@@ -10,15 +10,9 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./logo%20qabil.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./logo%20qabil.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23ffffff'/%3E%3Cpath d='M365 76A208 208 0 1 0 436 365 178 178 0 1 1 365 76z' fill='%231b6e37'/%3E%3Cpolygon points='405,120 417,154 453,154 424,175 435,209 405,188 375,209 386,175 357,154 393,154' fill='%238bc53f'/%3E%3Ctext x='275' y='215' text-anchor='middle' font-size='108' font-weight='700' fill='%230d9488' font-family='sans-serif'%3E%D9%82%D8%A7%D8%A8%D9%84%3C/text%3E%3Ctext x='255' y='318' text-anchor='middle' font-size='102' font-weight='700' fill='%230d9488' font-family='sans-serif'%3E%D8%A8%D9%86%D9%88%3C/text%3E%3Ctext x='235' y='376' text-anchor='middle' font-size='44' font-weight='700' fill='%23111827' font-family='sans-serif'%3E%D8%A7%D9%BE%D9%86%DB%8C%20%D8%AF%D9%8F%D9%86%DB%8C%D8%A7%20%D8%A2%D9%BE%20%D9%BE%DB%8C%D8%AF%D8%A7%20%DA%A9%D8%B1%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
