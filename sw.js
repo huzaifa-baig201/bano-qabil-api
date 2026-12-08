@@ -1,9 +1,9 @@
-const CACHE_NAME = "bq-assistant-v1";
+const CACHE_NAME = "bq-assistant-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo%20qabil.png"
+  "./logo qabil.png"
 ];
 
 self.addEventListener("install", (event) => {
