@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bano Qabil AI Assistant</title>
+  <title>BQ Assistant</title>
+
+  <!-- Browser Tab Favicon & PWA App Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./logo%20qabil.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./logo%20qabil.png" />
+  <link rel="apple-touch-icon" href="./logo%20qabil.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="BQ Assistant" />
+
   <style>
     :root {
       --bg: #0d1117;
@@ -56,16 +66,22 @@
     .brand { display: flex; align-items: center; gap: 10px; }
 
     .logo {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      overflow: hidden;
       display: grid;
       place-items: center;
-      font-weight: 700;
-      color: var(--accent);
-      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 2px;
     }
 
     .brand h1 { font-size: 16px; line-height: 1.2; }
@@ -197,7 +213,6 @@
       border-bottom-left-radius: 4px;
     }
 
-    /* Clean formatted markdown styles inside bot bubbles */
     .bubble p { margin-bottom: 10px; }
     .bubble p:last-child { margin-bottom: 0; }
     .bubble h3, .bubble h4 {
@@ -334,13 +349,16 @@
 <body>
   <header>
     <div class="brand">
-      <div class="logo">BQ</div>
+      <div class="logo">
+        <img src="./logo%20qabil.png" alt="BQ Assistant Logo" />
+      </div>
       <div>
-        <h1>Bano Qabil AI Assistant</h1>
+        <h1>BQ Assistant</h1>
         <p>Bano Qabil Guide &amp; General AI Assistant</p>
       </div>
     </div>
     <div class="header-actions">
+      <button id="installBtn" class="primary" type="button" style="display:none;">Install App</button>
       <button id="profileBtn" type="button">My Profile</button>
       <button id="themeBtn" type="button">Light / Dark</button>
       <button id="resetBtn" type="button">New Chat</button>
@@ -533,7 +551,7 @@
 
       const meta = document.createElement("div");
       meta.className = "msg-meta";
-      meta.textContent = role === "user" ? (state.profile.name || "You") : "Bano Qabil AI Assistant";
+      meta.textContent = role === "user" ? (state.profile.name || "You") : "BQ Assistant";
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
@@ -653,10 +671,34 @@
       profileModal.classList.remove("open");
     });
 
+    // PWA Install Prompt & Service Worker
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
     function greet() {
       appendMessage(
         "assistant",
-        "Assalam-o-Alaikum! Main **Bano Qabil AI Assistant** hoon.\n\nAap mujh se har baat pooch sakte hain — Bano Qabil ki registration, enrollment, fee slip, test/interview, course recommendation, ya koi bhi general/tech/life sawal. Bataiye, kya baat karni hai?"
+        "Assalam-o-Alaikum! Main **BQ Assistant** hoon.\n\nAap mujh se har baat pooch sakte hain — Bano Qabil ki registration, enrollment, fee slip, test/interview, course recommendation, ya koi bhi general/tech/life sawal. Bataiye, kya baat karni hai?"
       );
     }
 
