@@ -144,17 +144,6 @@
     }
     .quick-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
 
-    .mode-badge {
-      display: inline-block;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      width: fit-content;
-    }
-
     .disclaimer {
       margin-top: auto;
       font-size: 11.5px;
@@ -180,7 +169,7 @@
       margin: 0 auto;
     }
 
-    .msg { display: flex; flex-direction: column; max-width: 82%; gap: 4px; }
+    .msg { display: flex; flex-direction: column; max-width: 84%; gap: 4px; }
     .msg.user { align-self: flex-end; }
     .msg.bot { align-self: flex-start; }
 
@@ -189,7 +178,7 @@
     .bubble {
       padding: 12px 15px;
       border-radius: 14px;
-      line-height: 1.6;
+      line-height: 1.62;
       font-size: 14px;
       white-space: pre-line;
       border: 1px solid var(--border);
@@ -307,11 +296,10 @@
       <div class="logo">BQ</div>
       <div>
         <h1>Bano Qabil AI Assistant</h1>
-        <p>Conversational Admission &amp; Course Guide</p>
+        <p>Bano Qabil Guide &amp; General AI Assistant</p>
       </div>
     </div>
     <div class="header-actions">
-      <button id="apiBtn" type="button">AI API Settings</button>
       <button id="profileBtn" type="button">My Profile</button>
       <button id="themeBtn" type="button">Light / Dark</button>
       <button id="resetBtn" type="button">New Chat</button>
@@ -320,16 +308,6 @@
 
   <div class="app-shell">
     <aside>
-      <div class="side-section">
-        <h2>Assistant Mode</h2>
-        <div class="card">
-          <span class="mode-badge" id="modeBadge">Smart Local AI</span>
-          <span style="color: var(--muted); font-size: 12px;" id="modeHint">
-            Add Gemini API key in "AI API Settings" for live generative replies.
-          </span>
-        </div>
-      </div>
-
       <div class="side-section">
         <h2>Student Snapshot</h2>
         <div class="card">
@@ -341,16 +319,16 @@
       </div>
 
       <div class="side-section">
-        <h2>Quick Prompts</h2>
+        <h2>Bano Qabil Quick Topics</h2>
         <div class="quick-list">
           <button class="quick-btn" data-prompt="Registration, enrollment aur fee slip ka tareeqa samjhao" type="button">Registration &amp; Fee Slip</button>
-          <button class="quick-btn" data-prompt="Test aur interview kahan hoga aur kaise pata chalega?" type="button">Test &amp; Interview Guide</button>
+          <button class="quick-btn" data-prompt="Test aur interview kahan hoga aur kaise pata chalega?" type="button">Test &amp; Interview Info</button>
           <button class="quick-btn" data-prompt="Mujhe basic se start karna hai, kaunsa course sahi aur kaunsa galat?" type="button">Course Recommendation</button>
         </div>
       </div>
 
       <div class="disclaimer">
-        Official dates, campus venues, aur fee/test rules batch ke mutabiq badal sakte hain. Final confirmation ke liye portal/email zaroor check karein.
+        Batch dates, campus venues, aur fee/test rules ke liye official portal/announcements zaroor check karein.
       </div>
     </aside>
 
@@ -358,44 +336,18 @@
       <div class="messages" id="messages"></div>
 
       <div class="chips-bar">
-        <button class="chip" data-prompt="Main bilkul beginner hoon aur earning start karna chahta hoon" type="button">Beginner + Earning</button>
-        <button class="chip" data-prompt="Fee slip generate aur submit karne mein kya dhyan rakhna chahiye?" type="button">Fee Slip Tips</button>
-        <button class="chip" data-prompt="Interview ki tayari kaise karoon?" type="button">Interview Prep</button>
+        <button class="chip" data-prompt="Main bilkul beginner hoon, mujhe kaunsa course lena chahiye aur kaunsa nahi?" type="button">Best vs Wrong Course</button>
+        <button class="chip" data-prompt="Interview ki tayari kaise karoon?" type="button">Interview Tips</button>
+        <button class="chip" data-prompt="Ek study aur practice routine bana do" type="button">Study Routine</button>
       </div>
 
       <div class="composer-wrap">
         <form class="composer" id="chatForm">
-          <textarea id="userInput" rows="1" placeholder="Apni baat natural tarike se likhein..." required></textarea>
+          <textarea id="userInput" rows="1" placeholder="Koi bhi sawal poochein — Bano Qabil ho ya koi bhi general/tech/life baat..." required></textarea>
           <button class="primary send-btn" type="submit">Send</button>
         </form>
       </div>
     </main>
-  </div>
-
-  <!-- AI API Settings Modal -->
-  <div class="modal-backdrop" id="apiModal" aria-hidden="true">
-    <div class="modal">
-      <h3>Live AI Connection (Gemini API)</h3>
-      <p style="font-size: 12.5px; color: var(--muted); line-height: 1.45;">
-        Agar aap chahte hain ke assistant ChatGPT/Gemini ki tarah har sawal ka dynamic AI jawab de, toh apni Gemini API key yahan enter karein. (Key sirf aapke browser mein save hoti hai.)
-      </p>
-      <div class="field">
-        <label for="apiKeyInput">Gemini API Key</label>
-        <input id="apiKeyInput" type="password" placeholder="AIza..." />
-      </div>
-      <div class="field">
-        <label for="modelSelect">Model</label>
-        <select id="modelSelect">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Recommended)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro (Deeper Reasoning)</option>
-        </select>
-      </div>
-      <div class="modal-actions">
-        <button type="button" id="clearApiBtn">Clear Key</button>
-        <button type="button" id="closeApiBtn">Close</button>
-        <button type="button" class="primary" id="saveApiBtn">Save</button>
-      </div>
-    </div>
   </div>
 
   <!-- Profile Modal -->
@@ -430,37 +382,16 @@
   </div>
 
   <script>
-    const SYSTEM_PROMPT = `
-You are Bano Qabil AI Assistant — helpful, clear, warm, and practical like Gemini/ChatGPT.
-Reply in natural Roman Urdu matching the user's style.
-Your job is to guide students on Bano Qabil:
-1. Registration, enrollment, fee slip generation/submission, entry test details, and interview location/schedule/notifications.
-2. Recommending the right course based on the user's background, level, and goal — explaining why a course fits and what kind of course/approach could be a wrong fit right now.
-3. Ask brief clarifying questions when key details (like city/campus, skill level, or goal) are missing, and note that exact batch dates/venues/rules should be verified on the official portal/announcements.
-`.trim();
+    const BACKEND_CHAT_URL = "https://bano-qabil-ai.huzaifabaig201.workers.dev";
 
     const state = {
-      history: [], // { role: "user" | "assistant", text: string }
-      apiKey: localStorage.getItem("bq_gemini_key") || "",
-      model: localStorage.getItem("bq_gemini_model") || "gemini-2.5-flash",
+      history: [],
       profile: { name: "", city: "", level: "Beginner (Basic)", goal: "" }
     };
 
     const messagesEl = document.getElementById("messages");
     const chatForm = document.getElementById("chatForm");
     const userInput = document.getElementById("userInput");
-
-    function updateModeUI() {
-      const badge = document.getElementById("modeBadge");
-      const hint = document.getElementById("modeHint");
-      if (state.apiKey) {
-        badge.textContent = `Live Gemini (${state.model})`;
-        hint.textContent = "Connected to Gemini API for natural generative responses.";
-      } else {
-        badge.textContent = "Smart Local AI";
-        hint.textContent = "Running natural multi-topic local assistant. Add API key for live AI.";
-      }
-    }
 
     function updateProfileUI() {
       document.getElementById("pName").textContent = state.profile.name || "Not set";
@@ -488,110 +419,22 @@ Your job is to guide students on Bano Qabil:
       return bubble;
     }
 
-    async function callGeminiAPI(promptText) {
-      const contents = [];
-      for (const item of state.history.slice(-10)) {
-        contents.push({
-          role: item.role === "user" ? "user" : "model",
-          parts: [{ text: item.text }]
-        });
-      }
-      contents.push({ role: "user", parts: [{ text: promptText }] });
+    async function callAssistantBackend(promptText) {
+      const res = await fetch(BACKEND_CHAT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: promptText,
+          history: state.history.slice(-16),
+          profile: state.profile
+        })
+      });
 
-      const profileContext = `\n\n[Student Context: Name=${state.profile.name || "Unknown"}, City=${state.profile.city || "Unknown"}, Level=${state.profile.level}, Goal=${state.profile.goal || "Unknown"}]`;
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: SYSTEM_PROMPT + profileContext }] },
-            contents
-          })
-        }
-      );
-
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error?.message || `API error (${res.status})`);
+        throw new Error(data.error || `Server error (${res.status})`);
       }
-      const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "Jawab generate nahi ho saka.";
-    }
-
-    function smartLocalReply(text) {
-      const combined = `${text} ${state.profile.level} ${state.profile.goal}`.toLowerCase();
-      const parts = [];
-
-      const wantsReg = /register|registration|enroll|form|apply|admission/.test(combined);
-      const wantsFee = /fee|slip|challan|payment|pay/.test(combined);
-      const wantsTest = /\btest\b|exam|mcq|center/.test(combined);
-      const wantsInterview = /interview|call|message|sms|email|kahan|kab|pata/.test(combined);
-      const wantsCourse = /course|basic|sahi|galat|freelanc|web|coding|skill|shuru|start|earn|kamana/.test(combined);
-
-      if (wantsCourse) {
-        const isBeginner = /basic|shuru|start|zero|beginner|non-tech|nahi aata/.test(combined);
-        const isFreelance = /freelanc|earn|kamana|client|marketing/.test(combined);
-        const isTech = /web|coding|program|developer|tech/.test(combined);
-
-        let recTitle = "Basic Computer & Digital Foundations";
-        let why = "Aapki baat se lagta hai ke foundation mazboot karna sabse pehla aur safe qadam hai.";
-        let wrong = "Bina basic familiarity ke seedha heavy/technical course lena shuru mein mushkil aur demotivating ho sakta hai.";
-
-        if (isFreelance && !isBeginner) {
-          recTitle = "Digital Marketing & Freelancing Track";
-          why = "Agar aapka focus online earning, client handling, aur practical skills par hai toh yeh track kaafi relevant rehta hai.";
-          wrong = "Aisa course lena jisme aapka interest na ho ya roz practice ka time na mile, woh galat choice ban sakta hai.";
-        } else if (isTech && !isBeginner) {
-          recTitle = "Web Development Track";
-          why = "Agar aap coding aur websites banane mein interest rakhte hain aur daily practice kar sakte hain toh yeh acha option hai.";
-          wrong = "Rozana practice ke baghair coding course lena aksar beech mein ruk jata hai.";
-        }
-
-        parts.push(
-          `Course Recommendation:\nAapke hisab se **${recTitle}** ek behtareen starting point ho sakta hai — kyunki ${why}\n\nKaunsa option abhi galat ho sakta hai:\n${wrong}`
-        );
-      }
-
-      if (wantsReg) {
-        parts.push(
-          "Registration & Enrollment:\nPehle official Bano Qabil portal/form par apni sahi details (naam, contact, city/campus, education) ke sath register karein, phir apna pasandida course enroll karein aur portal par status confirm rakhein."
-        );
-      }
-
-      if (wantsFee) {
-        parts.push(
-          "Fee Slip:\nEnrollment/application stage ke baad dashboard/portal se fee slip generate ya download hoti hai (agar applicable ho). Slip ki instructions aur deadline follow karke payment karein aur proof sambhal kar rakhein."
-        );
-      }
-
-      if (wantsTest) {
-        parts.push(
-          "Entry Test:\nTest ki date, timing, aur location (campus ya online mode) aapke registered contact, portal notification, ya official announcement ke zariye batayi jati hai. Zaroori documents aur slip/card sath rakhein."
-        );
-      }
-
-      if (wantsInterview) {
-        parts.push(
-          "Interview Kaise Pata Chalega & Kahan Hoga:\nTest/shortlisting ke baad interview ka venue (campus/center) aur schedule portal/email/SMS/WhatsApp updates ke zariye share hota hai. Apna portal aur messages regularly check karte rahein."
-        );
-      }
-
-      if (parts.length === 0) {
-        return (
-          "Main bilkul samajh gaya ke aap Bano Qabil ke process ya course selection ke baare mein clear rehnumai chahte hain.\n\n" +
-          "Thora sa aur batayein:\n" +
-          "• Aap kis city/campus se apply kar rahe hain?\n" +
-          "• Aapka background kya hai aur aap kya seekhna chahte hain (basic, freelancing, ya tech)?\n\n" +
-          "Is ke hisab se main aapko step-by-step exact jawab doonga."
-        );
-      }
-
-      return (
-        parts.join("\n\n") +
-        "\n\n*(Note: Final dates, venues, aur rules ke liye apna portal/email zaroor verify karein.)*\n\nKya aap in mein se kisi aik step ki mazeed detail chahte hain?"
-      );
+      return data.reply || "Jawab generate nahi ho saka.";
     }
 
     async function handleSend(rawText) {
@@ -603,16 +446,13 @@ Your job is to guide students on Bano Qabil:
       userInput.value = "";
       userInput.style.height = "auto";
 
-      const thinkingBubble = appendMessage("bot", "Soch raha hoon...");
-
+      const thinkingBubble = appendMessage("bot", "Jawab tayar kar raha hoon...");
       try {
-        const reply = state.apiKey ? await callGeminiAPI(text) : smartLocalReply(text);
+        const reply = await callAssistantBackend(text);
         thinkingBubble.textContent = reply;
         state.history.push({ role: "assistant", text: reply });
       } catch (err) {
-        const fallback = smartLocalReply(text);
-        thinkingBubble.textContent = `${fallback}\n\n(API note: ${err.message})`;
-        state.history.push({ role: "assistant", text: fallback });
+        thinkingBubble.textContent = `Masla aaya: ${err.message}`;
       }
     }
 
@@ -648,28 +488,6 @@ Your job is to guide students on Bano Qabil:
       greet();
     });
 
-    const apiModal = document.getElementById("apiModal");
-    document.getElementById("apiBtn").addEventListener("click", () => {
-      document.getElementById("apiKeyInput").value = state.apiKey;
-      document.getElementById("modelSelect").value = state.model;
-      apiModal.classList.add("open");
-    });
-    document.getElementById("closeApiBtn").addEventListener("click", () => apiModal.classList.remove("open"));
-    document.getElementById("saveApiBtn").addEventListener("click", () => {
-      state.apiKey = document.getElementById("apiKeyInput").value.trim();
-      state.model = document.getElementById("modelSelect").value;
-      localStorage.setItem("bq_gemini_key", state.apiKey);
-      localStorage.setItem("bq_gemini_model", state.model);
-      updateModeUI();
-      apiModal.classList.remove("open");
-    });
-    document.getElementById("clearApiBtn").addEventListener("click", () => {
-      state.apiKey = "";
-      document.getElementById("apiKeyInput").value = "";
-      localStorage.removeItem("bq_gemini_key");
-      updateModeUI();
-    });
-
     const profileModal = document.getElementById("profileModal");
     document.getElementById("profileBtn").addEventListener("click", () => {
       document.getElementById("inputName").value = state.profile.name;
@@ -691,11 +509,10 @@ Your job is to guide students on Bano Qabil:
     function greet() {
       appendMessage(
         "assistant",
-        "Assalam-o-Alaikum! Main Bano Qabil AI Assistant hoon.\n\nAap mujh se bilkul aam baat-cheet ki tarah pooch sakte hain — registration, enrollment, fee slip, test/interview, ya aapke liye kaunsa course sahi ya galat hai. Bataiye, kya jaanna chahte hain?"
+        "Assalam-o-Alaikum! Main Bano Qabil AI Assistant hoon.\n\nAap mujh se har baat pooch sakte hain — Bano Qabil ki registration, enrollment, fee slip, test/interview, course recommendation, ya koi bhi general/tech/life sawal. Bataiye, kya baat karni hai?"
       );
     }
 
-    updateModeUI();
     updateProfileUI();
     greet();
   </script>
