@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BQ Assistant</title>
 
-  <link rel="icon" type="image/png" sizes="32x32" href="logo qabil.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="logo qabil.png" />
-  <link rel="apple-touch-icon" href="logo qabil.png" />
-  <link rel="manifest" href="manifest.json" />
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="" />
+  <link id="manifestLink" rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#10b981" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -350,7 +349,7 @@
   <header>
     <div class="brand">
       <div class="logo">
-        <img src="logo qabil.png" alt="BQ Assistant Logo" />
+        <img id="headerLogoImg" alt="BQ Assistant Logo" />
       </div>
       <div>
         <h1>BQ Assistant</h1>
@@ -409,7 +408,6 @@
     </main>
   </div>
 
-  <!-- Profile Modal -->
   <div class="modal-backdrop" id="profileModal" aria-hidden="true">
     <div class="modal">
       <h3>Student Profile</h3>
@@ -442,6 +440,96 @@
 
   <script>
     const BACKEND_CHAT_URL = "https://bano-qabil-ai.huzaifabaig201.workers.dev";
+
+    function generateBrandIconPng(size = 256) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      // Green crescent
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(size * 0.43, size * 0.52, size * 0.37, 0.32 * Math.PI, 1.68 * Math.PI);
+      ctx.arc(size * 0.53, size * 0.50, size * 0.31, 1.62 * Math.PI, 0.38 * Math.PI, true);
+      ctx.closePath();
+      ctx.fillStyle = "#1b6e37";
+      ctx.fill();
+      ctx.restore();
+
+      // Star
+      const cx = size * 0.79;
+      const cy = size * 0.27;
+      const spikes = 5;
+      const outerR = size * 0.085;
+      const innerR = size * 0.038;
+      ctx.beginPath();
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (i * Math.PI) / spikes - Math.PI / 2;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "#8bc53f";
+      ctx.fill();
+
+      // Teal BQ badge text
+      ctx.fillStyle = "#0d9488";
+      ctx.font = `800 ${Math.round(size * 0.30)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("BQ", size * 0.54, size * 0.52);
+
+      // Subtle bottom tagline
+      ctx.fillStyle = "#111827";
+      ctx.font = `700 ${Math.round(size * 0.085)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.fillText("BANO QABIL", size * 0.52, size * 0.78);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    (function applyBrandIcons() {
+      const pngDataUrl = generateBrandIconPng(256);
+      const fav = document.getElementById("faviconLink");
+      const apple = document.getElementById("appleIconLink");
+      const headerImg = document.getElementById("headerLogoImg");
+      const manifestLink = document.getElementById("manifestLink");
+
+      if (fav) fav.href = pngDataUrl;
+      if (apple) apple.href = pngDataUrl;
+      if (headerImg) headerImg.src = pngDataUrl;
+
+      try {
+        const dynManifest = {
+          name: "BQ Assistant",
+          short_name: "BQ Assistant",
+          description: "Bano Qabil AI Assistant — Course guide, test/interview help, and general AI chat.",
+          start_url: "./index.html",
+          scope: "./",
+          display: "standalone",
+          background_color: "#0d1117",
+          theme_color: "#10b981",
+          orientation: "portrait-primary",
+          icons: [
+            {
+              src: pngDataUrl,
+              sizes: "256x256",
+              type: "image/png",
+              purpose: "any maskable"
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(dynManifest)], { type: "application/manifest+json" });
+        const blobUrl = URL.createObjectURL(blob);
+        if (manifestLink) manifestLink.href = blobUrl;
+      } catch (_) {}
+    })();
 
     const state = {
       history: [],
@@ -573,29 +661,38 @@
     async function callAssistantBackend(promptText) {
       let lastError = null;
 
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const res = await fetch(BACKEND_CHAT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: promptText,
-            history: state.history.slice(-16),
-            profile: state.profile
-          })
-        });
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const res = await fetch(BACKEND_CHAT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: promptText,
+              history: state.history.slice(-16),
+              profile: state.profile
+            })
+          });
 
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          return data.reply || "Jawab generate nahi ho saka.";
-        }
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.reply) {
+            return data.reply;
+          }
 
-        lastError = new Error(data.error || `Server error (${res.status})`);
-        const isHighDemand = /high demand|overloaded|unavailable|503|429/i.test(lastError.message);
-        if (isHighDemand && attempt < 2) {
-          await sleep(1400 * (attempt + 1));
-          continue;
+          lastError = new Error(data.error || `Server error (${res.status})`);
+          const isTransient = /high demand|overloaded|unavailable|quota|rate|busy|503|429|500/i.test(lastError.message);
+          if (isTransient && attempt < 4) {
+            await sleep(900 * (attempt + 1));
+            continue;
+          }
+          throw lastError;
+        } catch (err) {
+          lastError = err;
+          if (attempt < 4) {
+            await sleep(900 * (attempt + 1));
+            continue;
+          }
+          throw lastError;
         }
-        throw lastError;
       }
 
       throw lastError;
@@ -617,7 +714,7 @@
         state.history.push({ role: "assistant", text: reply });
         messagesEl.scrollTop = messagesEl.scrollHeight;
       } catch (err) {
-        thinkingBubble.innerHTML = renderMarkdown(`Masla aaya: ${err.message}`);
+        thinkingBubble.innerHTML = renderMarkdown("Abhi server thora busy hai, baraye meharbani ek baar phir Send dabayein.");
       }
     }
 
